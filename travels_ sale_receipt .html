@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Agency Sale Receipt - Smart Version</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: #f0f2f5; 
+            padding: 20px; 
+            color: #222;
+            font-size: 14px;
+        }
+        .main-wrapper {
+            max-width: 850px; 
+            margin: auto; 
+            background: #fff; 
+            padding: 40px; 
+            border-radius: 5px; 
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .receipt-container { position: relative; }
+        
+        .copy-label {
+            position: absolute;
+            top: -10px;
+            right: 0;
+            text-transform: uppercase;
+            font-weight: bold;
+            color: #0056b3;
+            border: 1px solid #0056b3;
+            padding: 2px 10px;
+            font-size: 12px;
+        }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-start;
+            border-bottom: 2px solid #333; 
+            padding-bottom: 15px; 
+            margin-bottom: 20px; 
+        }
+        .agency-info h1 { color: #0056b3; margin: 0; font-size: 26px; }
+        .agency-info p { margin: 2px 0; color: #555; font-size: 13px; }
+        
+        .logo-area { text-align: right; }
+        
+        /* নতুন লোগো স্টাইল */
+        .agency-logo {
+            width: 100px; /* লোগোর সাইজ এখান থেকে বড়-ছোট করতে পারবেন */
+            height: auto;
+            max-height: 80px;
+            object-fit: contain;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .detail-item {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+        }
+        .detail-item span {
+            min-width: 120px;
+        }
+        .detail-item input {
+            flex: 1;
+            border: none;
+            border-bottom: 1px solid #ccc;
+            padding: 3px 5px;
+            outline: none;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 10px;
+        }
+        table th, table td { 
+            border: 1px solid #333; 
+            padding: 8px; 
+            text-align: left; 
+        }
+        table th { background-color: #f2f2f2; }
+        table td input {
+            border: none;
+            width: 100%;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .summary-section {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        .summary-table { width: 45%; }
+        .summary-table table { border: none; }
+        .summary-table td { border: none; padding: 4px; border-bottom: 1px solid #eee; }
+        .summary-table input { text-align: right; font-weight: bold; background: transparent; }
+
+        .footer-sigs {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+        }
+        .sig-box {
+            border-top: 1px solid #333;
+            width: 200px;
+            text-align: center;
+            padding-top: 5px;
+            font-size: 13px;
+        }
+
+        .divider {
+            border-top: 2px dashed #bbb;
+            margin: 40px 0;
+            position: relative;
+        }
+        .divider::after {
+            content: "✂ Office Copy Below";
+            position: absolute;
+            top: -10px;
+            left: 42%;
+            background: #fff;
+            padding: 0 10px;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .btn-print {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+
+        .btn-add {
+            background: #0056b3;
+            color: white;
+            padding: 5px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        @media print {
+            body { background: white; padding: 0; }
+            .main-wrapper { box-shadow: none; border: none; width: 100%; max-width: 100%; padding: 0; }
+            .btn-print, .btn-add { display: none; }
+            input { border: none !important; }
+            .copy-label { color: black; border-color: black; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    
+    <div class="receipt-container" id="customer-copy">
+        <div class="copy-label">Customer Copy</div>
+        <div class="header">
+            <div class="agency-info">
+                <h1> FIVE STAR SKY TRAVEL AND TOURISM</h1>
+                <p>Adda Bazar, Chowrasta Shah Alom Tower, Barura, Cumilla.</p>
+                <p> Travel Consultant</p>
+                <p> MD Tanvir Hossain</p>
+                <p>Email: starskytraveladdabazar@gmail.com </p>
+                <p>Phone: +880 17706-120020, +880 1621-545548</p>
+            </div>
+            <div class="logo-area">
+                <img src="logo.png" alt="Agency Logo" class="agency-logo">
+                <div style="margin-top: 10px; text-align: right;">
+                    <strong>No:</strong> <input type="text" id="main-no" style="width: 80px;" placeholder="1025"><br>
+                    <strong>Date:</strong> <input type="text" id="main-date" style="width: 80px;" value="20/05/2026">
+                </div>
+            </div>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item"><span>Customer Name:</span> <input type="text" class="sync-data" data-sync="name"></div>
+            <div class="detail-item"><span>Phone Number:</span> <input type="text" class="sync-data" data-sync="phone"></div>
+            <div class="detail-item"><span>Passport No:</span> <input type="text" class="sync-data" data-sync="pass"></div>
+            <div class="detail-item"><span>Consultant:</span> <input type="text" class="sync-data" data-sync="agent"></div>
+        </div>
+
+        <table id="services-table">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Description of Services</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total BDT</th>
+                </tr>
+            </thead>
+            <tbody id="service-body">
+                <tr>
+                    <td><input type="text" placeholder="Flight Ticket" class="desc-input"></td>
+                    <td><input type="number" value="1" class="qty-input" style="text-align: center;"></td>
+                    <td><input type="number" value="0" class="price-input" style="text-align: right;"></td>
+                    <td><input type="number" value="0" class="total-input" style="text-align: right;" readonly></td>
+                </tr>
+            </tbody>
+        </table>
+        <button type="button" class="btn-add" onclick="addRow()">+ Add Service</button>
+
+        <div class="summary-section">
+            <div style="width: 45%; font-style: italic;">
+                <strong>Payment Mode:</strong> <input type="text" placeholder="Cash/Bkash/Bank" style="border:none; border-bottom:1px solid #ccc; width:60%;"><br>
+                <p style="font-size: 11px; color: #666; margin-top: 10px;">* Tickets are non-refundable unless specified. <br> * Please check your visa validity before departure.</p>
+            </div>
+            <div class="summary-table">
+                <table>
+                    <tr>
+                        <td>Sub Total:</td>
+                        <td><input type="text" id="sub-total" value="0.00" readonly></td>
+                    </tr>
+                    <tr>
+                        <td>Paid Amount:</td>
+                        <td><input type="number" id="paid-amount" value="0" oninput="calculateTotal()"></td>
+                    </tr>
+                    <tr style="border-top: 2px solid #333;">
+                        <td style="font-weight: bold;">Due Amount:</td>
+                        <td><input type="text" id="due-amount" value="0.00" style="color: red;" readonly></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer-sigs">
+            <div class="sig-box">Customer Signature</div>
+            <div class="sig-box">Travel Consultant</div>
+        </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="receipt-container" id="office-copy">
+        <div class="copy-label" style="border-color: #333; color: #333;">Office Copy</div>
+        <div class="header">
+            <div class="agency-info">
+                <h1> FIVE STAR SKY TRAVEL AND TOURISM</h1>
+                <p>Adda Bazar, Chowrasta Shah Alom Tower, Barura, Cumilla.</p>
+                <p> Travel Consultant</p>
+                <p> MD Tanvir Hossain</p>
+                <p>Email: starskytraveladdabazar@gmail.com </p>
+                <p>Phone: +880 17706-120020, +880 1621-545548</p>
+            </div>
+            <div class="logo-area">
+                <img src="logo.png" alt="Agency Logo" class="agency-logo">
+                <div style="margin-top: 10px; text-align: right;">
+                    <strong>No:</strong> <input type="text" id="off-no" readonly style="width: 80px;"><br>
+                    <strong>Date:</strong> <input type="text" id="off-date" readonly style="width: 80px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="details-grid">
+            <div class="detail-item"><span>Customer Name:</span> <input type="text" readonly id="off-name"></div>
+            <div class="detail-item"><span>Phone Number:</span> <input type="text" readonly id="off-phone"></div>
+            <div class="detail-item"><span>Passport No:</span> <input type="text" readonly id="off-pass"></div>
+            <div class="detail-item"><span>Consultant:</span> <input type="text" readonly id="off-agent"></div>
+        </div>
+
+        <table id="off-services-table">
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Description of Services</th>
+                    <th>Qty</th>
+                    <th>Total BDT</th>
+                </tr>
+            </thead>
+            <tbody id="off-service-body">
+            </tbody>
+        </table>
+
+        <div class="summary-section">
+            <div style="width: 45%;"></div>
+            <div class="summary-table">
+                <table>
+                    <tr>
+                        <td>Sub Total:</td>
+                        <td><input type="text" id="off-sub" readonly></td>
+                    </tr>
+                    <tr>
+                        <td>Paid Amount:</td>
+                        <td><input type="text" id="off-paid" readonly></td>
+                    </tr>
+                    <tr style="border-top: 2px solid #333;">
+                        <td style="font-weight: bold;">Due Amount:</td>
+                        <td><input type="text" id="off-due" style="color: red;" readonly></td>
+                    </tr>
+                </table>
+                
+            </div>
+        </div>
+
+        <div class="footer-sigs">
+            <div class="sig-box">Authorized Signature</div>
+        </div>
+    </div>
+
+</div>
+
+<button class="btn-print" onclick="window.print()">Print Receipt</button>
+
+<script>
+    function addRow() {
+        const body = document.getElementById('service-body');
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><input type="text" placeholder="New Service" class="desc-input"></td>
+            <td><input type="number" value="1" class="qty-input" style="text-align: center;"></td>
+            <td><input type="number" value="0" class="price-input" style="text-align: right;"></td>
+            <td><input type="number" value="0" class="total-input" style="text-align: right;" readonly></td>
+        `;
+        body.appendChild(row);
+        attachListeners();
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        let grandTotal = 0;
+        const rows = document.querySelectorAll('#service-body tr');
+        const offBody = document.getElementById('off-service-body');
+        offBody.innerHTML = ''; 
+
+        rows.forEach(row => {
+            const qty = row.querySelector('.qty-input').value || 0;
+            const price = row.querySelector('.price-input').value || 0;
+            const desc = row.querySelector('.desc-input').value || '';
+            const total = qty * price;
+            
+            row.querySelector('.total-input').value = total.toFixed(2);
+            grandTotal += total;
+
+            if(desc || total > 0) {
+                const offRow = document.createElement('tr');
+                offRow.innerHTML = `
+                    <td>${desc}</td>
+                    <td style="text-align:center;">${qty}</td>
+                    <td style="text-align:right;">${total.toFixed(2)}</td>
+                `;
+                offBody.appendChild(offRow);
+            }
+        });
+
+        const paid = document.getElementById('paid-amount').value || 0;
+        const due = grandTotal - paid;
+
+        document.getElementById('sub-total').value = grandTotal.toFixed(2);
+        document.getElementById('due-amount').value = due.toFixed(2);
+
+        document.getElementById('off-sub').value = grandTotal.toFixed(2);
+        document.getElementById('off-paid').value = parseFloat(paid).toFixed(2);
+        document.getElementById('off-due').value = due.toFixed(2);
+    }
+
+    function attachListeners() {
+        document.querySelectorAll('.qty-input, .price-input, .desc-input').forEach(input => {
+            input.addEventListener('input', calculateTotal);
+        });
+
+        document.querySelectorAll('.sync-data').forEach(input => {
+            input.addEventListener('input', (e) => {
+                const targetId = 'off-' + e.target.getAttribute('data-sync');
+                document.getElementById(targetId).value = e.target.value;
+            });
+        });
+
+        document.getElementById('main-no').addEventListener('input', (e) => {
+            document.getElementById('off-no').value = e.target.value;
+        });
+        document.getElementById('main-date').addEventListener('input', (e) => {
+            document.getElementById('off-date').value = e.target.value;
+        });
+    }
+
+    attachListeners();
+    calculateTotal();
+</script>
+
+</body>
+</html>
